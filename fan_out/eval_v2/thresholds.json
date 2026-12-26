@@ -1,0 +1,63 @@
+{
+  "cfg": {
+    "gaps": [
+      1,
+      2,
+      5
+    ],
+    "pix_thr": 15,
+    "blur": 5,
+    "win_s": 2.0,
+    "hop_s": 1.0,
+    "persist": 3,
+    "hysteresis": 0.8,
+    "min_auc": 0.9,
+    "margin_s": 8.0,
+    "roi_mode": "strip",
+    "feature": "auto",
+    "feature_default": "diff"
+  },
+  "fps": 24.970892824315214,
+  "calib_segments": [
+    "S3",
+    "S7"
+  ],
+  "fans": {
+    "0": {
+      "feature": "diff",
+      "t_on": 0.06440502645502645,
+      "t_off": 0.03467962962962962,
+      "auc_calib": 1.0,
+      "auc_heldout": 1.0,
+      "separable_in_calib": true,
+      "usable": true
+    },
+    "1": {
+      "feature": "diff",
+      "t_on": 0.1646580082742317,
+      "t_off": 0.09129648345153664,
+      "auc_calib": 1.0,
+      "auc_heldout": 1.0,
+      "separable_in_calib": true,
+      "usable": true
+    },
+    "2": {
+      "feature": "diff",
+      "t_on": 0.09176293859649123,
+      "t_off": 0.06296951754385965,
+      "auc_calib": 1.0,
+      "auc_heldout": 1.0,
+      "separable_in_calib": true,
+      "usable": true
+    },
+    "3": {
+      "feature": "diff",
+      "t_on": 0.09271011904761906,
+      "t_off": 0.04992083333333333,
+      "auc_calib": 1.0,
+      "auc_heldout": 1.0,
+      "separable_in_calib": true,
+      "usable": true
+    }
+  }
+}
