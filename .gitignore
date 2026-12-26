@@ -1,0 +1,52 @@
+# Python environments and generated files
+venv/
+.venv/
+Scripts/
+Lib/
+Include/
+etc/
+share/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+pyvenv.cfg
+
+# Local data, recordings, frame exports, and generated outputs
+CEWD_dataset_1200/
+frames/
+runs/
+method1result/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Local motion worker media/database
+motion/data/live/
+motion/data/snapshots/
+motion/data/clips/
+motion/data/*.db
+
+# Evaluation artifacts: keep only compact, reproducible configs and metrics
+fan_out/*
+!fan_out/rois.json
+!fan_out/eval_v2/
+fan_out/eval_v2/*
+!fan_out/eval_v2/metrics.json
+!fan_out/eval_v2/thresholds.json
+fan_out/opticalflow_coastdown_gpu/
+
+# Speed-test generated CSVs, videos, and summaries are not source
+speedtest/results/
+
+# Model weights are opt-in per branch; never stage every checkpoint by accident
+models/*.pt
+!models/YOLO_trained_700.pt
+motion/models/*.pt
+!motion/models/best.pt

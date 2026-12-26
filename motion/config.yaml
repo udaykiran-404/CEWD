@@ -1,0 +1,37 @@
+# CEWD configuration.  Run every command from inside this folder.
+# Values marked (TUNE) are starting points, not validated numbers.
+room: C-18
+video_start_datetime: "2026-09-03 14:00:05"   # date/time shown on the video at 0:00
+
+paths:
+  db: data/cewd.db
+  live_frame: data/live/latest.jpg
+  snapshots: data/snapshots
+  clips: data/clips
+
+yolo:
+  model: models/best.pt          # your trained weights (classes: fan, light_on, person)
+  imgsz: 640
+  person_conf: 0.50              # (TUNE) check bags on benches are not counted as people
+  light_conf: 0.50               # (TUNE)
+
+fan:
+  rois: data/rois.json           # fan strips + reference patch (from fan_motion.py)
+  thresholds: data/thresholds.json   # frozen thresholds (from fan_motion.py evaluate)
+
+decision:
+  tick_s: 1.0                    # one decision and one database record per second
+  warmup_s: 10                   # no alerts during start-up
+  person_window_s: 5             # a person seen in the last N s counts as "occupied"
+  person_min_hits: 1
+  light_window_s: 5
+  light_on_hits: 3               # light ON if seen in >= 3 of the last 5 ticks
+  alert_after_s: 120             # (TUNE) must be longer than the ~80 s a fan coasts after switch-off
+  unknown_grace_s: 30            # unknown inputs pause the timer this long, then reset it
+  close_person_s: 3              # alert closes after a person is present this long
+  close_off_s: 10                # ... or after fan and light are both OFF this long
+
+clips:
+  pre_roll_s: 12                 # seconds of video saved before an alert opens
+  fps: 3
+  width: 480
