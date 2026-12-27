@@ -21,6 +21,17 @@ class DecisionEngine:
         self.person_streak = self.off_streak = 0
         self.alert_open, self.reasons = False, []
 
+    def invalidate_view(self):
+        """Clear temporal state when camera-view trust is lost; return alert status."""
+        was_open = self.alert_open
+        self.pw.clear()
+        self.lw.clear()
+        self.light = "UNKNOWN"
+        self.candidate_s = self.unknown_s = self.elapsed = 0.0
+        self.person_streak = self.off_streak = 0
+        self.alert_open, self.reasons = False, []
+        return was_open
+
     def step(self, person_count, light_count, fan_state):
         c = self.c
         self.elapsed += self.tick

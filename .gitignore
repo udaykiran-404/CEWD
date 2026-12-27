@@ -32,6 +32,9 @@ motion/data/live/
 motion/data/snapshots/
 motion/data/clips/
 motion/data/*.db
+motion/data/**/reference*.jpg
+motion/data/**/reference*.png
+motion/data/**/reference*.jpeg
 
 # Evaluation artifacts: keep only compact, reproducible configs and metrics
 fan_out/*

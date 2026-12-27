@@ -15,9 +15,21 @@ yolo:
   person_conf: 0.50              # (TUNE) check bags on benches are not counted as people
   light_conf: 0.50               # (TUNE)
 
-fan:
-  rois: data/rois.json           # fan strips + reference patch (from fan_motion.py)
-  thresholds: data/thresholds.json   # frozen thresholds (from fan_motion.py evaluate)
+camera:
+  active_profile: classroom-current
+  profiles:
+    classroom-current:
+      rois: data/rois.json
+      thresholds: data/thresholds.json
+      reference: null             # local image extracted from this exact camera view
+      stabilization:
+        enabled: false             # enable only after adding/checking the reference image
+        check_every_s: 1
+        max_shift_px: 80
+        max_rot_deg: 5
+        max_zoom: 0.08
+        # Optional excluded image areas as [x1, y1, x2, y2] fractions (0.0-1.0).
+        overlay_masks: []
 
 decision:
   tick_s: 1.0                    # one decision and one database record per second

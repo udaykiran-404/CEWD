@@ -74,12 +74,56 @@ camera access, throughput, alert timings, and ROI alignment before deployment.
 The current example thresholds and coordinates are specific to the saved
 camera view; they are not universal defaults.
 
+## Camera view profiles
+
+Each configured camera profile binds its own fan ROIs, calibrated thresholds,
+and optional reference image. Select the matching profile explicitly when
+starting the worker:
+
+```powershell
+python worker.py --video "D:\path\to\recording.mp4" --camera-profile classroom-current
+```
+
+The worker checks the ROI calibration resolution and verifies that every fan
+has thresholds. If stabilization is enabled, it periodically tracks background
+features outside the fan regions and compensates only small translations,
+rotations, and zoom changes. A lost alignment or change outside the configured
+limits suspends fan scoring and alert decisions; an open alert is closed with
+`camera_view_untrusted`. The dashboard displays the untrusted-view warning.
+Recovery resets all temporal motion and decision history before scoring resumes.
+With stabilization disabled, the dashboard warns that small camera shifts are
+not being compensated. A profile may optionally define `overlay_masks` as
+normalized `[x1, y1, x2, y2]` rectangles to exclude changing on-screen timestamps
+or logos from feature tracking.
+
+For a different camera position, make a **new profile**; do not copy the
+existing profile's ROIs or thresholds. From `motion`, use labeled footage from
+that camera position to create and evaluate fresh calibration:
+
+```powershell
+python fan_motion.py rois --video "D:\path\to\new-view.mp4" --model models/best.pt --draw-strips --select-ref --out data/new-view/rois.json
+python fan_motion.py evaluate --video "D:\path\to\new-view-labeled.mp4" --rois data/new-view/rois.json --gt "D:\path\to\new-view-labels.json" --out data/new-view/eval
+python view_tracker.py --video "D:\path\to\new-view.mp4" --time 5 --out data/new-view/reference.jpg
+```
+
+Check `data/new-view/rois_preview.jpg`, the evaluation metrics, and the
+reference image before using the profile. Add an entry under
+`camera.profiles` in `motion/config.yaml` with `rois`,
+`thresholds: data/new-view/eval/thresholds.json`, `reference`, and
+`stabilization.enabled: true`. Update `camera.active_profile` or pass
+`--camera-profile new-view`. Keep the reference image and recordings local;
+reference images under `motion/data` are ignored by Git. Thresholds should be
+calibrated from that view's own labeled ON/OFF intervals.
+
 ## Tests
 
 From the repository root:
 
 ```powershell
 python motion/test_decision.py
+python motion/test_camera_profiles.py
+python motion/test_view_tracker.py
+python motion/test_store.py
 ```
 
 The decision tests do not require a video or model inference.
