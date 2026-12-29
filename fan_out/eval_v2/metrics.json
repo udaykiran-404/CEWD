@@ -1,0 +1,111 @@
+{
+  "0": {
+    "feature": "diff",
+    "windows_calib": 197,
+    "windows_heldout": 180,
+    "auc_calib": 1.0,
+    "auc_heldout": 1.0,
+    "state_accuracy_heldout": 1.0,
+    "unknown_fraction_heldout": 0.0,
+    "t_on": 0.06440502645502645,
+    "t_off": 0.03467962962962962,
+    "usable": true,
+    "all_features": {
+      "diff": {
+        "auc_calib": 1.0,
+        "auc_heldout": 1.0
+      },
+      "profile": {
+        "auc_calib": 1.0,
+        "auc_heldout": 0.9040447504302925
+      },
+      "tstd": {
+        "auc_calib": 1.0,
+        "auc_heldout": 0.9548192771084337
+      }
+    }
+  },
+  "1": {
+    "feature": "diff",
+    "windows_calib": 197,
+    "windows_heldout": 180,
+    "auc_calib": 1.0,
+    "auc_heldout": 1.0,
+    "state_accuracy_heldout": 1.0,
+    "unknown_fraction_heldout": 0.0,
+    "t_on": 0.1646580082742317,
+    "t_off": 0.09129648345153664,
+    "usable": true,
+    "all_features": {
+      "diff": {
+        "auc_calib": 1.0,
+        "auc_heldout": 1.0
+      },
+      "profile": {
+        "auc_calib": 1.0,
+        "auc_heldout": 0.9703098106712564
+      },
+      "tstd": {
+        "auc_calib": 1.0,
+        "auc_heldout": 1.0
+      }
+    }
+  },
+  "2": {
+    "feature": "diff",
+    "windows_calib": 197,
+    "windows_heldout": 180,
+    "auc_calib": 1.0,
+    "auc_heldout": 1.0,
+    "state_accuracy_heldout": 1.0,
+    "unknown_fraction_heldout": 0.0,
+    "t_on": 0.09176293859649123,
+    "t_off": 0.06296951754385965,
+    "usable": true,
+    "all_features": {
+      "diff": {
+        "auc_calib": 1.0,
+        "auc_heldout": 1.0
+      },
+      "profile": {
+        "auc_calib": 1.0,
+        "auc_heldout": 0.9771944922547332
+      },
+      "tstd": {
+        "auc_calib": 1.0,
+        "auc_heldout": 1.0
+      }
+    }
+  },
+  "3": {
+    "feature": "diff",
+    "windows_calib": 197,
+    "windows_heldout": 180,
+    "auc_calib": 1.0,
+    "auc_heldout": 1.0,
+    "state_accuracy_heldout": 1.0,
+    "unknown_fraction_heldout": 0.0,
+    "t_on": 0.09271011904761906,
+    "t_off": 0.04992083333333333,
+    "usable": true,
+    "all_features": {
+      "diff": {
+        "auc_calib": 1.0,
+        "auc_heldout": 1.0
+      },
+      "profile": {
+        "auc_calib": 1.0,
+        "auc_heldout": 0.96815834767642
+      },
+      "tstd": {
+        "auc_calib": 1.0,
+        "auc_heldout": 1.0
+      }
+    }
+  },
+  "room": {
+    "windows_heldout": 180,
+    "state_accuracy_heldout": 1.0,
+    "note": "uses only fans with usable=true"
+  }
+}
