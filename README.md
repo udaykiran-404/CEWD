@@ -54,13 +54,45 @@ python -c "import torch; print(torch.cuda.is_available()); print(torch.cuda.get_
 The application config expects commands to be run from the `motion` directory.
 The model and paths in `motion/config.yaml` are relative to that directory.
 
+## Claude-enhanced worker and dashboard
+
+The `time-table-interg/` folder contains the timetable-aware, notification-enabled worker
+and dashboard used for the extended CEWD workflow. It reuses the production
+motion modules from `motion/`, but keeps timetable, notification, alert-policy,
+and dashboard code with the Claude variant.
+
+Create a local `time-table-interg/.env` from `time-table-interg/.env.example` and provide a Gmail
+app password plus recipient values. The real `.env` file is intentionally
+ignored by Git. The worker and dashboard load it automatically with
+`python-dotenv`.
+
+From `time-table-interg/`:
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+..\Scripts\python.exe worker.py --config config.yaml --video "D:\path\to\recording.mp4"
+```
+
+In another terminal:
+
+```powershell
+Set-Location D:\CEWD\project\time-table-interg
+$env:CEWD_CONFIG = "config.yaml"
+..\Scripts\python.exe -m streamlit run dashboard.py
+```
+
+Do not commit `.env`, local databases, timetable spreadsheets, videos,
+reference images, or generated output. Revoke Gmail app passwords that may
+have been exposed; use new app passwords for local deployment.
+
 ## Run the application with a recorded video
 
 From the repository root:
 
 ```powershell
 Set-Location motion
-python worker.py --video "D:\path\to\recording.mp4" --speed 0 --reset-db
+python worker.py --video "D:\path\to\recording.mp4" --speed 1 --reset-db
 ```
 
 In another terminal, from `motion`:
@@ -68,6 +100,11 @@ In another terminal, from `motion`:
 ```powershell
 python -m streamlit run dashboard.py
 ```
+
+The dashboard refreshes its live view up to 10 times per second, while the
+worker publishes each processed frame at reduced resolution to keep disk I/O
+manageable. `--speed 1` paces recorded-video playback; actual display FPS is
+limited by the worker's processing throughput.
 
 For a live CCTV stream, configure a source supported by OpenCV and validate
 camera access, throughput, alert timings, and ROI alignment before deployment.

@@ -56,6 +56,22 @@ elif view_status == "NOT_CONFIGURED":
         "affect fan readings; substantial view changes require a separate calibrated profile."
     )
 
+
+@st.fragment(run_every=0.1)
+def live_video(path):
+    try:
+        with open(path, "rb") as frame_file:
+            frame = frame_file.read()
+    except FileNotFoundError:
+        st.info("Waiting for the worker to write the first live frame.")
+        return
+    except PermissionError:
+        # The worker replaces this file atomically. Windows can briefly deny
+        # another reader while that replacement is in progress.
+        return
+    st.image(frame, caption="Live camera view (up to 10 FPS)", use_container_width=True)
+
+
 # ---- red alert box / status banner ------------------------------------------------------
 if alert:
     st.markdown(
@@ -87,8 +103,7 @@ if rec:
     c[3].metric("Status", rec["status"])
     c[4].metric("Time", rec["ts"][11:19])
     live = cfg["paths"]["live_frame"]
-    if os.path.exists(live):
-        st.image(live, caption="Latest processed frame", use_container_width=True)
+    live_video(live)
 
 # ---- alerts -----------------------------------------------------------------------------
 st.subheader("Alerts")

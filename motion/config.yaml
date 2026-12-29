@@ -21,15 +21,16 @@ camera:
     classroom-current:
       rois: data/rois.json
       thresholds: data/thresholds.json
-      reference: null             # local image extracted from this exact camera view
+      reference: data/reference-classroom-current.jpg
       stabilization:
-        enabled: false             # enable only after adding/checking the reference image
+        enabled: true
         check_every_s: 1
         max_shift_px: 80
         max_rot_deg: 5
         max_zoom: 0.08
-        # Optional excluded image areas as [x1, y1, x2, y2] fractions (0.0-1.0).
-        overlay_masks: []
+        overlay_masks:
+          - [0.75, 0.015, 0.99, 0.10]
+          - [0.015, 0.90, 0.12, 0.98]
 
 decision:
   tick_s: 1.0                    # one decision and one database record per second

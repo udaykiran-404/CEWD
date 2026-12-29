@@ -53,14 +53,18 @@ def write_live(img, path):
     direct write, and never let this crash the worker."""
     tmp = path.replace(".jpg", "_tmp.jpg")
     try:
-        cv2.imwrite(tmp, img)
+        if img.shape[1] > 960:
+            scale = 960 / img.shape[1]
+            img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+        params = [cv2.IMWRITE_JPEG_QUALITY, 82]
+        cv2.imwrite(tmp, img, params)
         for _ in range(10):
             try:
                 os.replace(tmp, path)          # atomic: the dashboard never sees half a file
                 return True
             except PermissionError:
                 time.sleep(0.05)
-        cv2.imwrite(path, img)                 # fallback: direct write
+        cv2.imwrite(path, img, params)          # fallback: direct write
         return True
     except Exception as e:                     # live view is optional; detection must go on
         if not getattr(write_live, "warned", False):
@@ -272,15 +276,16 @@ def main():
                 print(f"[ALERT] closed #{current_alert} at {ts} ({out['close_reason']})")
                 current_alert = None
 
-            live = annotate(frame.copy(), persons, lights, rois, fan_states, status, label, view_status)
-            write_live(live, P["live_frame"])
-
-            if a.speed > 0:                                # pace the replay
-                ahead = wall0 + (t_video - a.start) / a.speed - time.time()
-                if ahead > 0:
-                    time.sleep(ahead)
             if int(t_video) % 60 == 0:
                 print(f"[INFO] t={t_video:6.1f}s  {label}")
+
+        live = annotate(frame.copy(), persons, lights, rois, fan_states, status, label, view_status)
+        write_live(live, P["live_frame"])
+
+        if a.speed > 0:
+            ahead = wall0 + (t_video - a.start) / a.speed - time.time()
+            if ahead > 0:
+                time.sleep(ahead)
 
         if f_idx % clip_stride == 0:                       # pre-roll buffer for alert clips
             small = annotate(frame.copy(), persons, lights, rois, fan_states, status, label, view_status)
