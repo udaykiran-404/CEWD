@@ -38,7 +38,8 @@ class Store:
         self.con.execute(
             "INSERT INTO records(ts,video_t,room,person_count,occupied,light_state,fan_state,"
             "fan_detail,status,candidate_s,alert_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-            (r["ts"], r["video_t"], r["room"], r["person_count"], int(r["occupied"]),
+            (r["ts"], r["video_t"], r["room"], r["person_count"],
+             int(r["occupied"]) if r["occupied"] is not None else None,
              r["light_state"], r["fan_state"], r["fan_detail"], r["status"],
              r["candidate_s"], r["alert_id"]))
         self.con.commit()
@@ -90,7 +91,8 @@ class Store:
         df = pd.read_sql_query(
             f"""SELECT substr(ts,1,{n}) AS period,
                        SUM(occupied) AS occ,
-                       SUM(CASE WHEN fan_state='ON' OR light_state='ON' THEN 1 ELSE 0 END) AS app_on,
+                       SUM(CASE WHEN fan_state='UNKNOWN' OR light_state='UNKNOWN' THEN NULL
+                                WHEN fan_state='ON' OR light_state='ON' THEN 1 ELSE 0 END) AS app_on,
                        SUM(CASE WHEN status IN ('CANDIDATE','ALERT') THEN 1 ELSE 0 END) AS waste_like,
                        SUM(CASE WHEN status='ALERT' THEN 1 ELSE 0 END) AS alert_s
                 FROM records GROUP BY period ORDER BY period""", self.con)

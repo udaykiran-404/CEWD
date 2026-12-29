@@ -32,6 +32,10 @@ motion/data/live/
 motion/data/snapshots/
 motion/data/clips/
 motion/data/*.db
+motion/data/**/reference*.jpg
+motion/data/**/reference*.png
+motion/data/**/reference*.jpeg
+time-table-interg/data/reference_view.jpg
 
 # Evaluation artifacts: keep only compact, reproducible configs and metrics
 fan_out/*
@@ -44,6 +48,22 @@ fan_out/opticalflow_coastdown_gpu/
 
 # Speed-test generated CSVs, videos, and summaries are not source
 speedtest/results/
+.env
+.env.*
+time-table-interg/.env
+time-table-interg/.env.*
+time-table-interg/data/*.db
+time-table-interg/data/*.sqlite*
+time-table-interg/data/*.xlsx
+time-table-interg/data/*.xls
+time-table-interg/data/*.jpg
+time-table-interg/data/*.jpeg
+time-table-interg/data/*.png
+time-table-interg/__pycache__/
+time-table-interg/timetable/__pycache__/
+time-table-interg/tests/__pycache__/
+!.env.example
+!time-table-interg/.env.example
 
 # Model weights are opt-in per branch; never stage every checkpoint by accident
 models/*.pt

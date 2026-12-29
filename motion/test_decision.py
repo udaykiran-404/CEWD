@@ -78,6 +78,18 @@ def test_no_alert_during_warmup():
     assert events(out) == [] and out[-1]["status"] == "WARMUP"
 
 
+def test_invalidating_view_closes_alert_and_clears_temporal_state():
+    eng = DecisionEngine(dict(CFG, alert_after_s=1), 1.0)
+    for _ in range(20):
+        out = eng.step(0, 1, "ON")
+    assert out["status"] == "ALERT"
+    assert eng.invalidate_view() is True
+    assert eng.invalidate_view() is False
+    out = eng.step(0, 0, "UNKNOWN")
+    assert out["status"] == "WARMUP"
+    assert out["event"] is None
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in sorted(globals().items()):

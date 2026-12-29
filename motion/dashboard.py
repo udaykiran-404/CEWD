@@ -1,18 +1,24 @@
 """Minimal CEWD dashboard (Streamlit). Reads the database written by worker.py.
   py -m streamlit run dashboard.py
 """
+import json
 import os
 import time
 
 import streamlit as st
 import yaml
 
+from camera_profiles import resolve_camera_profile
 from store import Store
 
 st.set_page_config(page_title="CEWD", layout="wide")
 cfg = yaml.safe_load(open(os.environ.get("CEWD_CONFIG", "config.yaml")))
 db = Store(cfg["paths"]["db"])
 room = cfg["room"]
+try:
+    active_profile = resolve_camera_profile(cfg)["name"]
+except (KeyError, ValueError) as exc:
+    raise ValueError(f"Invalid camera profile configuration: {exc}") from exc
 
 st.sidebar.header("CEWD")
 auto = st.sidebar.checkbox("Auto refresh", value=True, key="auto")
@@ -22,6 +28,49 @@ st.sidebar.caption(f"Room: {room}")
 st.title("Classroom Energy Waste Detection")
 rec = db.latest_record(room)
 alert = db.open_alert_row(room)
+
+fan_detail = {}
+fan_detail_error = None
+if rec:
+    try:
+        parsed_detail = json.loads(rec["fan_detail"] or "{}")
+        if isinstance(parsed_detail, dict):
+            fan_detail = parsed_detail
+        elif isinstance(parsed_detail, list):
+            fan_detail = {"states": parsed_detail}
+    except json.JSONDecodeError as exc:
+        fan_detail = {}
+        fan_detail_error = str(exc)
+view_status = fan_detail.get("view_status", "NOT_CONFIGURED")
+st.sidebar.caption(f"Camera profile: {fan_detail.get('profile', active_profile)}")
+if fan_detail_error:
+    st.warning(f"Could not read camera profile details from the latest record: {fan_detail_error}")
+if view_status in ("LOST", "VIEW_CHANGED") or (rec and rec["status"] == "VIEW_UNTRUSTED"):
+    st.error(
+        f"Camera view is untrusted ({view_status}). Fan decisions and alerts are suspended. "
+        "Select the matching calibrated camera profile or recalibrate this view."
+    )
+elif view_status == "NOT_CONFIGURED":
+    st.warning(
+        "Camera stabilization is not configured for this profile. Small camera shifts may "
+        "affect fan readings; substantial view changes require a separate calibrated profile."
+    )
+
+
+@st.fragment(run_every=0.1)
+def live_video(path):
+    try:
+        with open(path, "rb") as frame_file:
+            frame = frame_file.read()
+    except FileNotFoundError:
+        st.info("Waiting for the worker to write the first live frame.")
+        return
+    except PermissionError:
+        # The worker replaces this file atomically. Windows can briefly deny
+        # another reader while that replacement is in progress.
+        return
+    st.image(frame, caption="Live camera view (up to 10 FPS)", use_container_width=True)
+
 
 # ---- red alert box / status banner ------------------------------------------------------
 if alert:
@@ -37,22 +86,24 @@ elif rec and rec["status"] == "CANDIDATE":
         f"Room empty with appliances ON for {rec['candidate_s']:.0f} s. Alert after {need} s.</div>",
         unsafe_allow_html=True)
 elif rec:
-    st.markdown("<div style='background:#2e7d32;color:white;padding:14px;border-radius:8px;"
-                "font-size:18px'>No waste detected.</div>", unsafe_allow_html=True)
+    if rec["status"] in ("VIEW_CHANGED", "VIEW_UNTRUSTED"):
+        st.info("Detection is paused until a trusted camera view is available.")
+    else:
+        st.markdown("<div style='background:#2e7d32;color:white;padding:14px;border-radius:8px;"
+                    "font-size:18px'>No waste detected.</div>", unsafe_allow_html=True)
 else:
     st.info("No data yet. Start the worker first (py worker.py --video ...).")
 
 # ---- live status ------------------------------------------------------------------------
 if rec:
     c = st.columns(5)
-    c[0].metric("Persons", rec["person_count"])
+    c[0].metric("Persons", rec["person_count"] if rec["person_count"] is not None else "Unknown")
     c[1].metric("Fan", rec["fan_state"])
     c[2].metric("Light", rec["light_state"])
     c[3].metric("Status", rec["status"])
     c[4].metric("Time", rec["ts"][11:19])
     live = cfg["paths"]["live_frame"]
-    if os.path.exists(live):
-        st.image(live, caption="Latest processed frame", use_container_width=True)
+    live_video(live)
 
 # ---- alerts -----------------------------------------------------------------------------
 st.subheader("Alerts")
